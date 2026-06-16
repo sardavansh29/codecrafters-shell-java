@@ -48,9 +48,10 @@ public class Main {
             }
             else if ( parts[0].equals("cd")){
                 String newPath = parts[1];
-                File dir = new File(newPath);
+
+                File dir = new File(System.getProperty("user.dir"),newPath);
                 if ( dir.exists() && dir.isDirectory()){
-                    System.setProperty("user.dir", newPath);
+                    System.setProperty("user.dir", dir.getCanonicalPath());
                 }
                 else{
                     System.out.println("cd: " + newPath + ": No such file or directory");
