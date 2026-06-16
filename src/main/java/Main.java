@@ -53,7 +53,14 @@ public class Main {
             else if ( parts[0].equals("cd")){
                 String newPath = parts[1];
 
-                File dir = new File(currentDirectory,newPath);
+                File dir;
+                if ( newPath.startsWith("/")){
+                    dir = new File(newPath);
+                }
+                else{
+                    dir = new File(currentDirectory,newPath);
+                }
+                 
                 if ( dir.exists() && dir.isDirectory()){
                     currentDirectory = dir.getCanonicalPath();
                 }
