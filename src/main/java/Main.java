@@ -5,6 +5,7 @@ public class Main {
         Scanner sc = new Scanner(System.in);
         String path = System.getenv("PATH");
         String[] folders = path.split(":");
+        String currentDirectory = System.getProperty("user.dir");
         while(true){
             System.out.print("$ ");
             String s = sc.nextLine();
@@ -44,14 +45,14 @@ public class Main {
 
             }
             else if ( parts[0].equals("pwd")){
-                System.out.println(System.getProperty("user.dir"));
+                System.out.println(currentDirectory);
             }
             else if ( parts[0].equals("cd")){
                 String newPath = parts[1];
 
-                File dir = new File(System.getProperty("user.dir"),newPath);
+                File dir = new File(currentDirectory,newPath);
                 if ( dir.exists() && dir.isDirectory()){
-                    System.setProperty("user.dir", dir.getCanonicalPath());
+                    currentDirectory = dir.getCanonicalPath();
                 }
                 else{
                     System.out.println("cd: " + newPath + ": No such file or directory");
