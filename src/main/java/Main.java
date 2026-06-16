@@ -49,8 +49,8 @@ public class Main {
                 else{
                     parts[0] = result;
                     ProcessBuilder pb = new ProcessBuilder(parts);
-                    pb.inheritIO();
                     Process process = pb.start();
+                    process.getInputStream().transferTo(System.out);
                     process.waitFor();
                 }
             }
