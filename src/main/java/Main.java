@@ -75,7 +75,6 @@ public class Main {
                     System.out.println(command + ": not found");
                 }
                 else{
-                    parts[0] = result;
                     ProcessBuilder pb = new ProcessBuilder(parts);
                     pb.directory(new File(currentDirectory));
                     Process process = pb.start();
