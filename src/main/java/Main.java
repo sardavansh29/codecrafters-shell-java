@@ -58,7 +58,7 @@ public class Main {
                     currentDirectory = dir.getCanonicalPath();
                 }
                 else{
-                    System.err.println("cd: " + newPath + ": No such file or directory");
+                    System.out.println("cd: " + newPath + ": No such file or directory");
                 }
             }
             else{
@@ -68,6 +68,7 @@ public class Main {
                     System.out.println(command + ": not found");
                 }
                 else{
+                    parts[0] = result;
                     ProcessBuilder pb = new ProcessBuilder(parts);
                     pb.directory(new File(currentDirectory));
                     Process process = pb.start();
