@@ -51,6 +51,7 @@ public class Main {
                 System.out.println(currentDirectory);
             }
             else if ( parts[0].equals("cd")){
+                String newPath = parts[1];
 
                 File dir;
                 if ( newPath.startsWith("/")){
