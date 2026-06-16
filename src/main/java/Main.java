@@ -9,15 +9,15 @@ public class Main {
             if ( s.equals("exit")){
                 break;
             }
-            if ( s.startsWith("echo ")){
+            else if ( s.startsWith("echo ")){
                 String output = s.substring(5);
                 System.out.println(output);
             }
-            if (s.startsWith("type ")){
+            else if (s.startsWith("type ")){
                 if (s.substring(5).equals("echo")){
                     System.out.println("echo is a shell builtin");
                 }
-                if (s.substring(5).equals("exit")){
+                else if (s.substring(5).equals("exit")){
                     System.out.println("exit is a shell builtin");
                 }
                 else{
