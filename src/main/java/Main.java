@@ -41,13 +41,13 @@ public class Main {
 
             }
             else{
-                //String command = parts[0];
+                String command = parts[0];
                 String result = findExecutable(command, folders);
                 if ( result.equals("")) {
                     System.out.println(command + ": not found");
                 }
                 else{
-                    parts[0] = result;
+                    //parts[0] = result;
                     ProcessBuilder pb = new ProcessBuilder(parts);
                     Process process = pb.start();
                     process.getInputStream().transferTo(System.out);
