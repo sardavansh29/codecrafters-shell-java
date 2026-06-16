@@ -5,22 +5,21 @@ public class Main {
         Scanner sc = new Scanner(System.in);
         String path = System.getenv("PATH");
         String[] folders = path.split(":");
-
         while(true){
             System.out.print("$ ");
             String s = sc.nextLine();
-            
+            String[] parts = s.split(" ");
             boolean found = false;
-            if ( s.equals("exit")){
+            if ( parts[0].equals("exit")){
                 break;
             }
-            else if ( s.startsWith("echo ")){
+            else if ( parts[0].equals("echo")){
                 String output = s.substring(5);
                 System.out.println(output);
             }
             
-            else if (s.startsWith("type ")){
-                String command = s.substring(5);
+            else if (parts[0].equals("type")){
+                String command = parts[1];
                 if (command.equals("echo")){
                     System.out.println("echo is a shell builtin");
                 }
@@ -31,28 +30,45 @@ public class Main {
                     System.out.println("type is a shell builtin");
                 }
                 else{
-                    for ( String folder : folders){
-                        String fullPath = folder + "/" + command;
-                        File file = new File(fullPath);
-                        if ( file.exists() && file.canExecute()){
-                            System.out.println(command + " is " + fullPath);
-                            found = true;
-                            break;
-                        }
-
-                    }
-                    if ( !found){
+                    String result = findExecutable(command, folders);
+                    if (result.equals("")){
                         System.out.println(command + ": not found");
+                    }
+                    else{
+                        System.out.println(command + " is " + result);
                     }
                 }
 
             }
             else{
-                System.out.println(s + ": command not found");
+                String command = parts[0];
+                String result = findExecutable(command, folders);
+                if ( result.equals("")) {
+                    System.out.println(command + ": not found");
+                }
+                else{
+                    parts[0] = result;
+                    ProcessBuilder pb = new ProcessBuilder(parts);
+                    pb.inheritIO();
+                    Process process = pb.start();
+                    process.waitFor();
+                }
             }
             
             
         }
         
+    }
+    public static String findExecutable(String command,String[] folders){
+        String fullPath;
+        for ( String folder : folders){
+            fullPath = folder + "/" + command;
+            File file = new File(fullPath);
+            if ( file.exists() && file.canExecute()){
+                return fullPath;
+            }
+
+        }
+        return "";
     }
 }
