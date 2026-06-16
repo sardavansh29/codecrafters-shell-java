@@ -41,7 +41,7 @@ public class Main {
 
             }
             else{
-                String command = parts[0];
+                //String command = parts[0];
                 String result = findExecutable(command, folders);
                 if ( result.equals("")) {
                     System.out.println(command + ": not found");
