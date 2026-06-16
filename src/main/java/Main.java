@@ -33,6 +33,9 @@ public class Main {
                 else if ( command.equals("pwd")){
                     System.out.println("pwd is a shell builtin");
                 }
+                else if ( command.equals("cd")){
+                    System.out.println("cd is a shell builtin");
+                }
                 else{
                     String result = findExecutable(command, folders);
                     if (result.equals("")){
@@ -66,6 +69,7 @@ public class Main {
                 }
                 else{
                     ProcessBuilder pb = new ProcessBuilder(parts);
+                    pb.directory(new File(currentDirectory));
                     Process process = pb.start();
                     process.getInputStream().transferTo(System.out);
                     process.waitFor();
