@@ -47,7 +47,7 @@ public class Main {
                     System.out.println(command + ": not found");
                 }
                 else{
-                    System.out.println(command + " is " + result);
+                    System.out.println(command + " is " + "shell builtin");
                 }
             }
             else{
