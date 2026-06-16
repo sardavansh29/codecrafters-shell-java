@@ -46,6 +46,16 @@ public class Main {
             else if ( parts[0].equals("pwd")){
                 System.out.println(System.getProperty("user.dir"));
             }
+            else if ( parts[0].equals("cd")){
+                String newPath = parts[1];
+                File dir = new File(newPath);
+                if ( dir.exists() && dir.isDirectory()){
+                    System.setProperty("user.dir", newPath);
+                }
+                else{
+                    System.out.println("cd: " + newPath + ": No such file or directory");
+                }
+            }
             else{
                 String command = parts[0];
                 String result = findExecutable(command, folders);
