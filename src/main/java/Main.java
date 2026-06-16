@@ -15,10 +15,10 @@ public class Main {
             }
             if (s.startsWith("type ")){
                 if (s.substring(5).equals("echo")){
-                    System.out.print("echo is a shell builtin");
+                    System.out.println("echo is a shell builtin");
                 }
                 if (s.substring(5).equals("exit")){
-                    System.out.print("exit is a shell builtin");
+                    System.out.println("exit is a shell builtin");
                 }
                 else{
                     System.out.println(s.substring(5) + ": not found");
