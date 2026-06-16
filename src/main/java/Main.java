@@ -44,14 +44,7 @@ public class Main {
 
             }
             else if ( parts[0].equals("pwd")){
-                String command = parts[0];
-                String result = findExecutable(command, folders);
-                if (result.equals("")){
-                    System.out.println(command + ": not found");
-                }
-                else{
-                    System.out.println(command + " is " + "shell builtin");
-                }
+                System.out.println(System.getProperty("user.dir"));
             }
             else{
                 String command = parts[0];
