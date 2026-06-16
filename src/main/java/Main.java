@@ -58,7 +58,7 @@ public class Main {
                     currentDirectory = dir.getCanonicalPath();
                 }
                 else{
-                    System.out.println("cd: " + newPath + ": No such file or directory");
+                    System.err.println("cd: " + newPath + ": No such file or directory");
                 }
             }
             else{
