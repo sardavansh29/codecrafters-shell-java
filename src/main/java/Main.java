@@ -29,6 +29,9 @@ public class Main {
                 else if (command.equals("type")){
                     System.out.println("type is a shell builtin");
                 }
+                else if ( command.equals("pwd")){
+                    System.out.println("pwd is a shell builtin");
+                }
                 else{
                     String result = findExecutable(command, folders);
                     if (result.equals("")){
