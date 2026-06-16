@@ -52,9 +52,12 @@ public class Main {
             }
             else if ( parts[0].equals("cd")){
                 String newPath = parts[1];
-
                 File dir;
-                if ( newPath.startsWith("/")){
+                if ( newPath.equals("~")){
+                    dir = new File(System.getenv("HOME"));
+                }
+                
+                else if ( newPath.startsWith("/")){
                     dir = new File(newPath);
                 }
                 else{
