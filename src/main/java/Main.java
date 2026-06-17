@@ -1,5 +1,6 @@
 import java.io.File;
 import java.util.*;
+import java.nio.file.*;
 public class Main {
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
@@ -10,18 +11,31 @@ public class Main {
             System.out.print("$ ");
             String s = sc.nextLine();
             String[] parts = parseInput(s);
-            boolean found = false;
+            String outputFile = null;
+            for(int i = 0; i < parts.length; i++){
+                if(parts[i].equals(">") || parts[i].equals("1>")){
+                    outputFile = parts[i + 1];
+                    parts = Arrays.copyOfRange(parts, 0, i);
+                    break;
+                }
+            }
             if ( parts[0].equals("exit")){
                 break;
             }
             else if ( parts[0].equals("echo")){
+                StringBuilder output = new StringBuilder()
                 for(int i = 1; i < parts.length; i++){
                     if(i > 1){
-                        System.out.print(" ");
+                        output.append(" ");
                     }
-                    System.out.print(parts[i]);
+                    output.append(parts[i]);
                 }
-                System.out.println();   
+                if ( outputFile != null){
+                    Files.writeString(Path.of(outputFile),output.toString() + "\n");
+                }
+                else{
+                    System.out.println(output);
+                }
             }
             
             else if (parts[0].equals("type")){
@@ -85,8 +99,13 @@ public class Main {
                 else{
                     ProcessBuilder pb = new ProcessBuilder(parts);
                     pb.directory(new File(currentDirectory));
+                    if ( outputFile != null){
+                        pb.redirectOutput(new File(outputFile));
+                    }
                     Process process = pb.start();
-                    process.getInputStream().transferTo(System.out);
+                    if ( outputFile == null){
+                        process.getInputStream().transferTo(System.out);
+                    }
                     process.waitFor();
                 }
             }
