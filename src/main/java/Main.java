@@ -23,7 +23,7 @@ public class Main {
                 break;
             }
             else if ( parts[0].equals("echo")){
-                StringBuilder output = new StringBuilder()
+                StringBuilder output = new StringBuilder();
                 for(int i = 1; i < parts.length; i++){
                     if(i > 1){
                         output.append(" ");
