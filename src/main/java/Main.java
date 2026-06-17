@@ -1,5 +1,5 @@
-import java.util.Scanner;
 import java.io.File;
+import java.util.*;
 public class Main {
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
@@ -9,7 +9,7 @@ public class Main {
         while(true){
             System.out.print("$ ");
             String s = sc.nextLine();
-            String[] parts = s.split(" ");
+            String[] parts = parseInput(s);
             boolean found = false;
             if ( parts[0].equals("exit")){
                 break;
@@ -101,5 +101,29 @@ public class Main {
 
         }
         return "";
+    }
+    public static String[] parseInput(String input){
+        boolean insideQuotes = false;
+        StringBuilder current = new StringBuilder();
+        ArrayList<String> result = new ArrayList<>();
+        for ( int i = 0; i < input.length(); i++){
+            char ch = input.charAt(i);
+            if ( ch == '\''){
+                insideQuotes = !insideQuotes;
+            }
+            else if ( ch == ' ' && !insideQuotes){
+                if ( current.length() >0 ){
+                    result.add(current.toString());
+                    current.setLength(0);
+                }
+            } 
+            else{
+                current.append(ch);
+            }
+        }
+        if(current.length() > 0){
+            result.add(current.toString());
+        }
+        return result.toArray(new String[0]);
     }
 }
