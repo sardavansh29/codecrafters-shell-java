@@ -42,6 +42,9 @@ public class Main {
                 else{
                     System.out.println(output);
                 }
+                if(errorFile != null){
+                    Files.writeString(Path.of(errorFile),"");
+                }
             }
             
             else if (parts[0].equals("type")){
@@ -116,7 +119,7 @@ public class Main {
                         process.getInputStream().transferTo(System.out);
                     }
                     if ( errorFile == null){
-                        process.getInputStream().transferTo(System.out);
+                        process.getErrorStream().transferTo(System.out);
                     }
                     process.getErrorStream().transferTo(System.out);
                     process.waitFor();
