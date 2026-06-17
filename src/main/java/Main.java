@@ -106,6 +106,7 @@ public class Main {
                     if ( outputFile == null){
                         process.getInputStream().transferTo(System.out);
                     }
+                    process.getErrorStream().transferTo(System.out);
                     process.waitFor();
                 }
             }
