@@ -15,8 +15,13 @@ public class Main {
                 break;
             }
             else if ( parts[0].equals("echo")){
-                String output = s.substring(5);
-                System.out.println(output);
+                for(int i = 1; i < parts.length; i++){
+                    if(i > 1){
+                        System.out.print(" ");
+                    }
+                    System.out.print(parts[i]);
+                }
+                System.out.println();   
             }
             
             else if (parts[0].equals("type")){
