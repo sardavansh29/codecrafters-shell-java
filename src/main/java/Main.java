@@ -108,15 +108,19 @@ public class Main {
         return "";
     }
     public static String[] parseInput(String input){
-        boolean insideQuotes = false;
+        boolean insideSingleQuotes = false;
+        boolean insideDoubleQuotes = false;
         StringBuilder current = new StringBuilder();
         ArrayList<String> result = new ArrayList<>();
         for ( int i = 0; i < input.length(); i++){
             char ch = input.charAt(i);
-            if ( ch == '\''){
-                insideQuotes = !insideQuotes;
+            if ( ch == '\'' && !insideDoubleQuotes){
+                insideSingleQuotes = !insideSingleQuotes;
             }
-            else if ( ch == ' ' && !insideQuotes){
+            else if ( ch == '"' && !insideSingleQuotes){
+                insideDoubleQuotes = !insideDoubleQuotes;
+            }
+            else if ( ch == ' ' && !insideSingleQuotes && !insideDoubleQuotes){
                 if ( current.length() >0 ){
                     result.add(current.toString());
                     current.setLength(0);
