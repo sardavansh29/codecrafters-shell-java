@@ -12,10 +12,16 @@ public class Main {
             String s = sc.nextLine();
             String[] parts = parseInput(s);
             String outputFile = null;
+            String errorFile = null;
             for(int i = 0; i < parts.length; i++){
                 if(parts[i].equals(">") || parts[i].equals("1>")){
                     outputFile = parts[i + 1];
                     parts = Arrays.copyOfRange(parts, 0, i);
+                    break;
+                }
+                else if(parts[i].equals("2>")){
+                    errorFile = parts[i + 1];
+                    parts = Arrays.copyOfRange(parts,0,i);
                     break;
                 }
             }
@@ -102,8 +108,14 @@ public class Main {
                     if ( outputFile != null){
                         pb.redirectOutput(new File(outputFile));
                     }
+                    if(errorFile != null){
+                        pb.redirectError(new File(errorFile));
+                    }
                     Process process = pb.start();
                     if ( outputFile == null){
+                        process.getInputStream().transferTo(System.out);
+                    }
+                    if ( errorFile == null){
                         process.getInputStream().transferTo(System.out);
                     }
                     process.getErrorStream().transferTo(System.out);
