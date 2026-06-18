@@ -30,6 +30,38 @@ public class Main{
 
             if(parts.length==0) continue;
 
+            int pipeIndex=-1;
+            for(int i=0;i<parts.length;i++){
+                if(parts[i].equals("|")){
+                    pipeIndex=i;
+                    break;
+                }
+            }
+
+            if(pipeIndex!=-1){
+                String[] left=Arrays.copyOfRange(parts,0,pipeIndex);
+                String[] right=Arrays.copyOfRange(parts,pipeIndex+1,parts.length);
+
+                ProcessBuilder p1=new ProcessBuilder(left);
+                ProcessBuilder p2=new ProcessBuilder(right);
+
+                p1.directory(new File(currentDirectory));
+                p2.directory(new File(currentDirectory));
+
+                Process a=p1.start();
+                Process b=p2.start();
+
+                a.getInputStream().transferTo(b.getOutputStream());
+                b.getOutputStream().close();
+
+                b.getInputStream().transferTo(System.out);
+                b.getErrorStream().transferTo(System.out);
+
+                a.waitFor();
+                b.waitFor();
+                continue;
+            }
+
             boolean background=false;
             if(parts[parts.length-1].equals("&")){
                 background=true;
@@ -177,10 +209,7 @@ public class Main{
         while(true){
             boolean found=false;
             for(Job job:jobs){
-                if(job.number==num){
-                    found=true;
-                    break;
-                }
+                if(job.number==num) found=true;
             }
             if(!found) return num;
             num++;
@@ -192,7 +221,6 @@ public class Main{
 
         for(int i=0;i<jobs.size();i++){
             Job job=jobs.get(i);
-
             char marker=' ';
             if(i==jobs.size()-1) marker='+';
             else if(i==jobs.size()-2) marker='-';
@@ -205,26 +233,17 @@ public class Main{
                 remove.add(job);
             }
         }
-
         jobs.removeAll(remove);
     }
 
     public static void reapJobs(ArrayList<Job> jobs){
         ArrayList<Job> remove=new ArrayList<>();
-
-        for(int i=0;i<jobs.size();i++){
-            Job job=jobs.get(i);
-
+        for(Job job:jobs){
             if(!job.process.isAlive()){
-                char marker=' ';
-                if(i==jobs.size()-1) marker='+';
-                else if(i==jobs.size()-2) marker='-';
-
-                System.out.printf("[%d]%c  %-24s%s\n",job.number,marker,"Done",job.command.replace(" &",""));
+                System.out.printf("[%d]+  %-24s%s\n",job.number,"Done",job.command.replace(" &",""));
                 remove.add(job);
             }
         }
-
         jobs.removeAll(remove);
     }
 
@@ -246,10 +265,8 @@ public class Main{
 
             if(ch=='\\'){
                 if(i+1<input.length()){
-                    char next=input.charAt(i+1);
-
                     if(!sq){
-                        current.append(next);
+                        current.append(input.charAt(i+1));
                         i++;
                     }
                     else current.append(ch);
