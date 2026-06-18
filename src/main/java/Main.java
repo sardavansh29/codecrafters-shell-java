@@ -24,7 +24,9 @@ public class Main {
 
             String outputFile = null;
             String errorFile = null;
+
             boolean appendMode = false;
+            boolean errorAppendMode = false;
 
 
             for(int i = 0; i < parts.length; i++){
@@ -49,6 +51,15 @@ public class Main {
                 else if(parts[i].equals("2>")){
 
                     errorFile = parts[i + 1];
+                    parts = Arrays.copyOfRange(parts,0,i);
+                    break;
+
+                }
+
+                else if(parts[i].equals("2>>")){
+
+                    errorFile = parts[i + 1];
+                    errorAppendMode = true;
                     parts = Arrays.copyOfRange(parts,0,i);
                     break;
 
@@ -114,7 +125,25 @@ public class Main {
 
                 if(errorFile != null){
 
-                    Files.writeString(Path.of(errorFile),"");
+                    if(errorAppendMode){
+
+                        Files.writeString(
+                            Path.of(errorFile),
+                            "",
+                            StandardOpenOption.CREATE,
+                            StandardOpenOption.APPEND
+                        );
+
+                    }
+
+                    else{
+
+                        Files.writeString(
+                            Path.of(errorFile),
+                            ""
+                        );
+
+                    }
 
                 }
             }
@@ -281,9 +310,24 @@ public class Main {
 
                     if(errorFile != null){
 
-                        pb.redirectError(
-                            new File(errorFile)
-                        );
+
+                        if(errorAppendMode){
+
+                            pb.redirectError(
+                                ProcessBuilder.Redirect.appendTo(
+                                    new File(errorFile)
+                                )
+                            );
+
+                        }
+
+                        else{
+
+                            pb.redirectError(
+                                new File(errorFile)
+                            );
+
+                        }
 
                     }
 
@@ -322,10 +366,7 @@ public class Main {
 
 
 
-    public static String findExecutable(
-        String command,
-        String[] folders
-    ){
+    public static String findExecutable(String command,String[] folders){
 
 
         for(String folder : folders){
@@ -349,8 +390,6 @@ public class Main {
         return "";
 
     }
-
-
 
 
 
