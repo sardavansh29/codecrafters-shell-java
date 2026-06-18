@@ -11,11 +11,20 @@ public class Main {
         String[] folders = path.split(":");
         String currentDirectory = System.getProperty("user.dir");
 
+        int jobCounter = 1;
+
         while(true){
 
             System.out.print("$ ");
             String s = sc.nextLine();
             String[] parts = parseInput(s);
+
+            boolean background = false;
+
+            if(parts[parts.length - 1].equals("&")){
+                background = true;
+                parts = Arrays.copyOfRange(parts,0,parts.length - 1);
+            }
 
             String outputFile = null;
             String errorFile = null;
@@ -70,7 +79,7 @@ public class Main {
                         );
                     }
                     else{
-                        Files.writeString(Path.of(outputFile), output + "\n");
+                        Files.writeString(Path.of(outputFile),output + "\n");
                     }
                 }
                 else{
@@ -119,7 +128,7 @@ public class Main {
             }
 
             else if(parts[0].equals("jobs")){
-                // No background jobs yet
+                // later stage
             }
 
             else if(parts[0].equals("pwd")){
@@ -145,7 +154,9 @@ public class Main {
                     currentDirectory = dir.getCanonicalPath();
                 }
                 else{
-                    System.out.println("cd: " + newPath + ": No such file or directory");
+                    System.out.println(
+                        "cd: " + newPath + ": No such file or directory"
+                    );
                 }
             }
 
@@ -159,10 +170,12 @@ public class Main {
                 }
 
                 else{
+
                     ProcessBuilder pb = new ProcessBuilder(parts);
                     pb.directory(new File(currentDirectory));
 
                     if(outputFile != null){
+
                         if(appendMode){
                             pb.redirectOutput(
                                 ProcessBuilder.Redirect.appendTo(new File(outputFile))
@@ -173,7 +186,9 @@ public class Main {
                         }
                     }
 
+
                     if(errorFile != null){
+
                         if(errorAppendMode){
                             pb.redirectError(
                                 ProcessBuilder.Redirect.appendTo(new File(errorFile))
@@ -184,17 +199,35 @@ public class Main {
                         }
                     }
 
+
                     Process process = pb.start();
 
-                    if(outputFile == null){
-                        process.getInputStream().transferTo(System.out);
+
+                    if(background){
+
+                        System.out.println(
+                            "[" + jobCounter + "] " + process.pid()
+                        );
+
+                        jobCounter++;
+
                     }
 
-                    if(errorFile == null){
-                        process.getErrorStream().transferTo(System.out);
-                    }
+                    else{
 
-                    process.waitFor();
+                        if(outputFile == null){
+                            process.getInputStream()
+                                   .transferTo(System.out);
+                        }
+
+                        if(errorFile == null){
+                            process.getErrorStream()
+                                   .transferTo(System.out);
+                        }
+
+                        process.waitFor();
+
+                    }
                 }
             }
         }
@@ -233,7 +266,7 @@ public class Main {
 
                 if(i + 1 < input.length()){
 
-                    char next = input.charAt(i + 1);
+                    char next = input.charAt(i+1);
 
                     if(next == '"' || next == '\\'){
                         current.append(next);
@@ -248,7 +281,7 @@ public class Main {
             else if(ch == '\\' && !insideDoubleQuotes && !insideSingleQuotes){
 
                 if(i + 1 < input.length()){
-                    current.append(input.charAt(i + 1));
+                    current.append(input.charAt(i+1));
                     i++;
                 }
             }
@@ -263,7 +296,7 @@ public class Main {
 
             else if(ch == ' ' && !insideSingleQuotes && !insideDoubleQuotes){
 
-                if(current.length() > 0){
+                if(current.length()>0){
                     result.add(current.toString());
                     current.setLength(0);
                 }
@@ -274,7 +307,7 @@ public class Main {
             }
         }
 
-        if(current.length() > 0){
+        if(current.length()>0){
             result.add(current.toString());
         }
 
