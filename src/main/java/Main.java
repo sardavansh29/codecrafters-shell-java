@@ -24,7 +24,6 @@ public class Main{
 
         while(true){
             reapJobs(jobs);
-
             System.out.print("$ ");
             String s=sc.nextLine();
             String originalCommand=s;
@@ -68,7 +67,6 @@ public class Main{
 
             else if(parts[0].equals("echo")){
                 StringBuilder output=new StringBuilder();
-
                 for(int i=1;i<parts.length;i++){
                     if(i>1) output.append(" ");
                     output.append(parts[i]);
@@ -111,11 +109,8 @@ public class Main{
             }
 
             else if(parts[0].equals("jobs")){
-                reapJobs(jobs);
-
                 for(int i=0;i<jobs.size();i++){
                     Job job=jobs.get(i);
-
                     char marker=' ';
                     if(i==jobs.size()-1) marker='+';
                     else if(i==jobs.size()-2) marker='-';
@@ -133,15 +128,9 @@ public class Main{
                 String newPath=parts[1];
                 File dir;
 
-                if(newPath.equals("~")){
-                    dir=new File(System.getenv("HOME"));
-                }
-                else if(newPath.startsWith("/")){
-                    dir=new File(newPath);
-                }
-                else{
-                    dir=new File(currentDirectory,newPath);
-                }
+                if(newPath.equals("~")) dir=new File(System.getenv("HOME"));
+                else if(newPath.startsWith("/")) dir=new File(newPath);
+                else dir=new File(currentDirectory,newPath);
 
                 if(dir.exists()&&dir.isDirectory()){
                     currentDirectory=dir.getCanonicalPath();
@@ -186,12 +175,8 @@ public class Main{
                         jobCounter++;
                     }
                     else{
-                        if(outputFile==null){
-                            process.getInputStream().transferTo(System.out);
-                        }
-                        if(errorFile==null){
-                            process.getErrorStream().transferTo(System.out);
-                        }
+                        if(outputFile==null) process.getInputStream().transferTo(System.out);
+                        if(errorFile==null) process.getErrorStream().transferTo(System.out);
                         process.waitFor();
                     }
                 }
@@ -216,16 +201,13 @@ public class Main{
                 remove.add(job);
             }
         }
-
         jobs.removeAll(remove);
     }
 
     public static String findExecutable(String command,String[] folders){
         for(String folder:folders){
             File file=new File(folder+"/"+command);
-            if(file.exists()&&file.canExecute()){
-                return folder+"/"+command;
-            }
+            if(file.exists()&&file.canExecute()) return folder+"/"+command;
         }
         return "";
     }
@@ -270,10 +252,7 @@ public class Main{
             else current.append(ch);
         }
 
-        if(current.length()>0){
-            result.add(current.toString());
-        }
-
+        if(current.length()>0) result.add(current.toString());
         return result.toArray(new String[0]);
     }
 }
