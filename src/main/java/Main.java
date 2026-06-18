@@ -23,6 +23,8 @@ public class Main{
         ArrayList<Job> jobs=new ArrayList<>();
 
         while(true){
+            reapJobs(jobs);
+
             System.out.print("$ ");
             String s=sc.nextLine();
             String originalCommand=s;
@@ -109,7 +111,7 @@ public class Main{
             }
 
             else if(parts[0].equals("jobs")){
-                ArrayList<Job> remove=new ArrayList<>();
+                reapJobs(jobs);
 
                 for(int i=0;i<jobs.size();i++){
                     Job job=jobs.get(i);
@@ -118,19 +120,9 @@ public class Main{
                     if(i==jobs.size()-1) marker='+';
                     else if(i==jobs.size()-2) marker='-';
 
-                    if(job.process.isAlive()){
-                        System.out.printf("[%d]%c  %-24s%s\n",
-                        job.number,marker,"Running",job.command);
-                    }
-                    else{
-                        System.out.printf("[%d]%c  %-24s%s\n",
-                        job.number,marker,"Done",
-                        job.command.replace(" &",""));
-                        remove.add(job);
-                    }
+                    System.out.printf("[%d]%c  %-24s%s\n",
+                    job.number,marker,"Running",job.command);
                 }
-
-                jobs.removeAll(remove);
             }
 
             else if(parts[0].equals("pwd")){
@@ -172,16 +164,14 @@ public class Main{
 
                     if(outputFile!=null){
                         if(appendMode){
-                            pb.redirectOutput(
-                            ProcessBuilder.Redirect.appendTo(new File(outputFile)));
+                            pb.redirectOutput(ProcessBuilder.Redirect.appendTo(new File(outputFile)));
                         }
                         else pb.redirectOutput(new File(outputFile));
                     }
 
                     if(errorFile!=null){
                         if(errorAppendMode){
-                            pb.redirectError(
-                            ProcessBuilder.Redirect.appendTo(new File(errorFile)));
+                            pb.redirectError(ProcessBuilder.Redirect.appendTo(new File(errorFile)));
                         }
                         else pb.redirectError(new File(errorFile));
                     }
@@ -209,10 +199,30 @@ public class Main{
         }
     }
 
+    public static void reapJobs(ArrayList<Job> jobs){
+        ArrayList<Job> remove=new ArrayList<>();
+
+        for(int i=0;i<jobs.size();i++){
+            Job job=jobs.get(i);
+
+            if(!job.process.isAlive()){
+                char marker=' ';
+                if(i==jobs.size()-1) marker='+';
+                else if(i==jobs.size()-2) marker='-';
+
+                System.out.printf("[%d]%c  %-24s%s\n",
+                job.number,marker,"Done",job.command.replace(" &",""));
+
+                remove.add(job);
+            }
+        }
+
+        jobs.removeAll(remove);
+    }
+
     public static String findExecutable(String command,String[] folders){
         for(String folder:folders){
             File file=new File(folder+"/"+command);
-
             if(file.exists()&&file.canExecute()){
                 return folder+"/"+command;
             }
