@@ -85,6 +85,16 @@ public class Main{
                     else Files.writeString(Path.of(outputFile),output+"\n");
                 }
                 else System.out.println(output);
+
+                if(errorFile!=null){
+                    if(errorAppendMode){
+                        Files.writeString(Path.of(errorFile),"",
+                        StandardOpenOption.CREATE,StandardOpenOption.APPEND);
+                    }
+                    else{
+                        Files.writeString(Path.of(errorFile),"");
+                    }
+                }
             }
 
             else if(parts[0].equals("type")){
@@ -111,6 +121,7 @@ public class Main{
 
             else if(parts[0].equals("cd")){
                 File dir;
+
                 if(parts[1].equals("~")){
                     dir=new File(System.getenv("HOME"));
                 }
@@ -143,18 +154,14 @@ public class Main{
                         if(appendMode){
                             pb.redirectOutput(ProcessBuilder.Redirect.appendTo(new File(outputFile)));
                         }
-                        else{
-                            pb.redirectOutput(new File(outputFile));
-                        }
+                        else pb.redirectOutput(new File(outputFile));
                     }
 
                     if(errorFile!=null){
                         if(errorAppendMode){
                             pb.redirectError(ProcessBuilder.Redirect.appendTo(new File(errorFile)));
                         }
-                        else{
-                            pb.redirectError(new File(errorFile));
-                        }
+                        else pb.redirectError(new File(errorFile));
                     }
 
                     if(background) pb.inheritIO();
@@ -185,6 +192,7 @@ public class Main{
 
         for(int i=0;i<jobs.size();i++){
             Job job=jobs.get(i);
+
             char marker=' ';
             if(i==jobs.size()-1) marker='+';
             else if(i==jobs.size()-2) marker='-';
@@ -199,6 +207,7 @@ public class Main{
                 remove.add(job);
             }
         }
+
         jobs.removeAll(remove);
     }
 
@@ -219,6 +228,7 @@ public class Main{
                 remove.add(job);
             }
         }
+
         jobs.removeAll(remove);
     }
 
