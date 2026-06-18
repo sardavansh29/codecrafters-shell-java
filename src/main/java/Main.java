@@ -16,8 +16,7 @@ public class Main{
 
     public static void main(String[] args)throws Exception{
         Scanner sc=new Scanner(System.in);
-        String path=System.getenv("PATH");
-        String[] folders=path.split(":");
+        String[] folders=System.getenv("PATH").split(":");
         String currentDirectory=System.getProperty("user.dir");
         int jobCounter=1;
         ArrayList<Job> jobs=new ArrayList<>();
@@ -110,16 +109,53 @@ public class Main{
                 System.out.println(currentDirectory);
             }
 
+            else if(parts[0].equals("cd")){
+                File dir;
+                if(parts[1].equals("~")){
+                    dir=new File(System.getenv("HOME"));
+                }
+                else if(parts[1].startsWith("/")){
+                    dir=new File(parts[1]);
+                }
+                else{
+                    dir=new File(currentDirectory,parts[1]);
+                }
+
+                if(dir.exists()&&dir.isDirectory()){
+                    currentDirectory=dir.getCanonicalPath();
+                }
+                else{
+                    System.out.println("cd: "+parts[1]+": No such file or directory");
+                }
+            }
+
             else{
-                String command=parts[0];
-                String result=findExecutable(command,folders);
+                String result=findExecutable(parts[0],folders);
 
                 if(result.equals("")){
-                    System.out.println(command+": not found");
+                    System.out.println(parts[0]+": not found");
                 }
                 else{
                     ProcessBuilder pb=new ProcessBuilder(parts);
                     pb.directory(new File(currentDirectory));
+
+                    if(outputFile!=null){
+                        if(appendMode){
+                            pb.redirectOutput(ProcessBuilder.Redirect.appendTo(new File(outputFile)));
+                        }
+                        else{
+                            pb.redirectOutput(new File(outputFile));
+                        }
+                    }
+
+                    if(errorFile!=null){
+                        if(errorAppendMode){
+                            pb.redirectError(ProcessBuilder.Redirect.appendTo(new File(errorFile)));
+                        }
+                        else{
+                            pb.redirectError(new File(errorFile));
+                        }
+                    }
 
                     if(background) pb.inheritIO();
 
@@ -131,8 +167,12 @@ public class Main{
                         jobCounter++;
                     }
                     else{
-                        process.getInputStream().transferTo(System.out);
-                        process.getErrorStream().transferTo(System.out);
+                        if(outputFile==null){
+                            process.getInputStream().transferTo(System.out);
+                        }
+                        if(errorFile==null){
+                            process.getErrorStream().transferTo(System.out);
+                        }
                         process.waitFor();
                     }
                 }
@@ -145,7 +185,6 @@ public class Main{
 
         for(int i=0;i<jobs.size();i++){
             Job job=jobs.get(i);
-
             char marker=' ';
             if(i==jobs.size()-1) marker='+';
             else if(i==jobs.size()-2) marker='-';
@@ -160,7 +199,6 @@ public class Main{
                 remove.add(job);
             }
         }
-
         jobs.removeAll(remove);
     }
 
@@ -181,14 +219,12 @@ public class Main{
                 remove.add(job);
             }
         }
-
         jobs.removeAll(remove);
     }
 
     public static String findExecutable(String command,String[] folders){
         for(String folder:folders){
             File file=new File(folder+"/"+command);
-
             if(file.exists()&&file.canExecute()){
                 return folder+"/"+command;
             }
@@ -197,34 +233,25 @@ public class Main{
     }
 
     public static String[] parseInput(String input){
-        boolean insideSingleQuotes=false;
-        boolean insideDoubleQuotes=false;
-
+        boolean sq=false,dq=false;
         StringBuilder current=new StringBuilder();
         ArrayList<String> result=new ArrayList<>();
 
         for(int i=0;i<input.length();i++){
             char ch=input.charAt(i);
 
-            if(ch==' '&&!insideSingleQuotes&&!insideDoubleQuotes){
+            if(ch==' '&&!sq&&!dq){
                 if(current.length()>0){
                     result.add(current.toString());
                     current.setLength(0);
                 }
             }
-            else if(ch=='\''){
-                insideSingleQuotes=!insideSingleQuotes;
-            }
-            else if(ch=='"'){
-                insideDoubleQuotes=!insideDoubleQuotes;
-            }
-            else{
-                current.append(ch);
-            }
+            else if(ch=='\''&&!dq) sq=!sq;
+            else if(ch=='"'&&!sq) dq=!dq;
+            else current.append(ch);
         }
 
         if(current.length()>0) result.add(current.toString());
-
         return result.toArray(new String[0]);
     }
 }
