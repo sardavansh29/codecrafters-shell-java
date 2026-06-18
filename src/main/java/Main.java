@@ -23,7 +23,6 @@ public class Main{
         while(true){
             reapJobs(jobs);
             System.out.print("$ ");
-
             String s=sc.nextLine();
             String originalCommand=s;
             String[] parts=parseInput(s);
@@ -48,17 +47,20 @@ public class Main{
                 p1.directory(new File(currentDirectory));
                 p2.directory(new File(currentDirectory));
 
-                Process a=p1.start();
-                Process b=p2.start();
+                List<ProcessBuilder> builders=new ArrayList<>();
+                builders.add(p1);
+                builders.add(p2);
 
-                a.getInputStream().transferTo(b.getOutputStream());
-                b.getOutputStream().close();
+                List<Process> processes=ProcessBuilder.startPipeline(builders);
 
-                b.getInputStream().transferTo(System.out);
-                b.getErrorStream().transferTo(System.out);
+                Process last=processes.get(processes.size()-1);
 
-                a.waitFor();
-                b.waitFor();
+                last.getInputStream().transferTo(System.out);
+                last.getErrorStream().transferTo(System.out);
+
+                for(Process p:processes){
+                    p.waitFor();
+                }
                 continue;
             }
 
@@ -112,8 +114,7 @@ public class Main{
 
                 if(outputFile!=null){
                     if(appendMode){
-                        Files.writeString(Path.of(outputFile),output+"\n",
-                        StandardOpenOption.CREATE,StandardOpenOption.APPEND);
+                        Files.writeString(Path.of(outputFile),output+"\n",StandardOpenOption.CREATE,StandardOpenOption.APPEND);
                     }
                     else Files.writeString(Path.of(outputFile),output+"\n");
                 }
@@ -121,8 +122,7 @@ public class Main{
 
                 if(errorFile!=null){
                     if(errorAppendMode){
-                        Files.writeString(Path.of(errorFile),"",
-                        StandardOpenOption.CREATE,StandardOpenOption.APPEND);
+                        Files.writeString(Path.of(errorFile),"",StandardOpenOption.CREATE,StandardOpenOption.APPEND);
                     }
                     else Files.writeString(Path.of(errorFile),"");
                 }
@@ -131,12 +131,7 @@ public class Main{
             else if(parts[0].equals("type")){
                 String command=parts[1];
 
-                if(command.equals("echo")||
-                command.equals("exit")||
-                command.equals("type")||
-                command.equals("pwd")||
-                command.equals("cd")||
-                command.equals("jobs")){
+                if(command.equals("echo")||command.equals("exit")||command.equals("type")||command.equals("pwd")||command.equals("cd")||command.equals("jobs")){
                     System.out.println(command+" is a shell builtin");
                 }
                 else{
@@ -157,12 +152,8 @@ public class Main{
                 else if(parts[1].startsWith("/")) dir=new File(parts[1]);
                 else dir=new File(currentDirectory,parts[1]);
 
-                if(dir.exists()&&dir.isDirectory()){
-                    currentDirectory=dir.getCanonicalPath();
-                }
-                else{
-                    System.out.println("cd: "+parts[1]+": No such file or directory");
-                }
+                if(dir.exists()&&dir.isDirectory()) currentDirectory=dir.getCanonicalPath();
+                else System.out.println("cd: "+parts[1]+": No such file or directory");
             }
 
             else{
@@ -218,16 +209,12 @@ public class Main{
 
     public static void showJobs(ArrayList<Job> jobs){
         ArrayList<Job> remove=new ArrayList<>();
-
         for(int i=0;i<jobs.size();i++){
             Job job=jobs.get(i);
             char marker=' ';
             if(i==jobs.size()-1) marker='+';
             else if(i==jobs.size()-2) marker='-';
-
-            if(job.process.isAlive()){
-                System.out.printf("[%d]%c  %-24s%s\n",job.number,marker,"Running",job.command);
-            }
+            if(job.process.isAlive()) System.out.printf("[%d]%c  %-24s%s\n",job.number,marker,"Running",job.command);
             else{
                 System.out.printf("[%d]%c  %-24s%s\n",job.number,marker,"Done",job.command.replace(" &",""));
                 remove.add(job);
