@@ -43,10 +43,50 @@ public class Main{
                 String[] left=Arrays.copyOfRange(parts,0,pipeIndex);
                 String[] right=Arrays.copyOfRange(parts,pipeIndex+1,parts.length);
 
-                String leftOutput=executeCommandCapture(left,currentDirectory,"");
-                String rightOutput=executeCommandCapture(right,currentDirectory,leftOutput);
+                if(isBuiltin(left[0])||isBuiltin(right[0])){
+                    String output="";
 
-                System.out.print(rightOutput);
+                    if(isBuiltin(left[0])){
+                        output=runBuiltin(left,currentDirectory);
+                    }
+                    else{
+                        Process p=new ProcessBuilder(left).start();
+                        output=new String(p.getInputStream().readAllBytes());
+                        p.waitFor();
+                    }
+
+                    if(isBuiltin(right[0])){
+                        System.out.print(runBuiltin(right,currentDirectory));
+                    }
+                    else{
+                        Process p=new ProcessBuilder(right).start();
+                        p.getOutputStream().write(output.getBytes());
+                        p.getOutputStream().close();
+                        p.getInputStream().transferTo(System.out);
+                        p.waitFor();
+                    }
+                }
+                else{
+                    ProcessBuilder p1=new ProcessBuilder(left);
+                    ProcessBuilder p2=new ProcessBuilder(right);
+
+                    p1.directory(new File(currentDirectory));
+                    p2.directory(new File(currentDirectory));
+
+                    ArrayList<ProcessBuilder> list=new ArrayList<>();
+                    list.add(p1);
+                    list.add(p2);
+
+                    List<Process> processes=ProcessBuilder.startPipeline(list);
+
+                    Process last=processes.get(processes.size()-1);
+                    last.getInputStream().transferTo(System.out);
+
+                    for(Process p:processes){
+                        p.waitFor();
+                    }
+                }
+
                 continue;
             }
 
@@ -63,7 +103,7 @@ public class Main{
             }
 
             else if(parts[0].equals("echo")){
-                System.out.println(runBuiltin(parts,currentDirectory));
+                System.out.print(runBuiltin(parts,currentDirectory));
             }
 
             else if(parts[0].equals("type")){
@@ -72,21 +112,6 @@ public class Main{
 
             else if(parts[0].equals("pwd")){
                 System.out.println(currentDirectory);
-            }
-
-            else if(parts[0].equals("cd")){
-                File dir;
-
-                if(parts[1].equals("~")) dir=new File(System.getenv("HOME"));
-                else if(parts[1].startsWith("/")) dir=new File(parts[1]);
-                else dir=new File(currentDirectory,parts[1]);
-
-                if(dir.exists()&&dir.isDirectory()){
-                    currentDirectory=dir.getCanonicalPath();
-                }
-                else{
-                    System.out.println("cd: "+parts[1]+": No such file or directory");
-                }
             }
 
             else{
@@ -110,33 +135,11 @@ public class Main{
                     }
                     else{
                         process.getInputStream().transferTo(System.out);
-                        process.getErrorStream().transferTo(System.out);
                         process.waitFor();
                     }
                 }
             }
         }
-    }
-
-    public static String executeCommandCapture(String[] cmd,String dir,String input)throws Exception{
-        if(isBuiltin(cmd[0])){
-            return runBuiltin(cmd,dir);
-        }
-
-        ProcessBuilder pb=new ProcessBuilder(cmd);
-        pb.directory(new File(dir));
-
-        Process p=pb.start();
-
-        if(input.length()>0){
-            p.getOutputStream().write(input.getBytes());
-        }
-        p.getOutputStream().close();
-
-        String output=new String(p.getInputStream().readAllBytes());
-        p.waitFor();
-
-        return output;
     }
 
     public static boolean isBuiltin(String s){
@@ -190,13 +193,10 @@ public class Main{
             boolean found=false;
 
             for(Job job:jobs){
-                if(job.number==num){
-                    found=true;
-                }
+                if(job.number==num) found=true;
             }
 
             if(!found) return num;
-
             num++;
         }
     }
