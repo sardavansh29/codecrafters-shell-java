@@ -124,7 +124,8 @@ public class Main{
                     }
                     else{
                         System.out.printf("[%d]%c  %-24s%s\n",
-                        job.number,marker,"Done",job.command.replace(" &",""));
+                        job.number,marker,"Done",
+                        job.command.replace(" &",""));
                         remove.add(job);
                     }
                 }
@@ -171,14 +172,16 @@ public class Main{
 
                     if(outputFile!=null){
                         if(appendMode){
-                            pb.redirectOutput(ProcessBuilder.Redirect.appendTo(new File(outputFile)));
+                            pb.redirectOutput(
+                            ProcessBuilder.Redirect.appendTo(new File(outputFile)));
                         }
                         else pb.redirectOutput(new File(outputFile));
                     }
 
                     if(errorFile!=null){
                         if(errorAppendMode){
-                            pb.redirectError(ProcessBuilder.Redirect.appendTo(new File(errorFile)));
+                            pb.redirectError(
+                            ProcessBuilder.Redirect.appendTo(new File(errorFile)));
                         }
                         else pb.redirectError(new File(errorFile));
                     }
@@ -208,11 +211,10 @@ public class Main{
 
     public static String findExecutable(String command,String[] folders){
         for(String folder:folders){
-            String fullPath=folder+"/"+command;
-            File file=new File(fullPath);
+            File file=new File(folder+"/"+command);
 
             if(file.exists()&&file.canExecute()){
-                return fullPath;
+                return folder+"/"+command;
             }
         }
         return "";
@@ -230,7 +232,6 @@ public class Main{
             if(ch=='\\'&&insideDoubleQuotes){
                 if(i+1<input.length()){
                     char next=input.charAt(i+1);
-
                     if(next=='"'||next=='\\'){
                         current.append(next);
                         i++;
