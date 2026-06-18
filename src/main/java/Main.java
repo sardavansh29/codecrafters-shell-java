@@ -44,7 +44,7 @@ public class Main{
                 String[] right=Arrays.copyOfRange(parts,pipeIndex+1,parts.length);
 
                 if(isBuiltin(left[0])||isBuiltin(right[0])){
-                    String output="";
+                    String output;
 
                     if(isBuiltin(left[0])){
                         output=runBuiltin(left,currentDirectory);
@@ -73,20 +73,18 @@ public class Main{
                     p1.directory(new File(currentDirectory));
                     p2.directory(new File(currentDirectory));
 
-                    ArrayList<ProcessBuilder> list=new ArrayList<>();
-                    list.add(p1);
-                    list.add(p2);
+                    ArrayList<ProcessBuilder> builders=new ArrayList<>();
+                    builders.add(p1);
+                    builders.add(p2);
 
-                    List<Process> processes=ProcessBuilder.startPipeline(list);
+                    List<Process> processes=ProcessBuilder.startPipeline(builders);
 
-                    Process last=processes.get(processes.size()-1);
-                    last.getInputStream().transferTo(System.out);
+                    processes.get(processes.size()-1).getInputStream().transferTo(System.out);
 
                     for(Process p:processes){
                         p.waitFor();
                     }
                 }
-
                 continue;
             }
 
@@ -96,6 +94,34 @@ public class Main{
                 parts=Arrays.copyOfRange(parts,0,parts.length-1);
             }
 
+            String outputFile=null,errorFile=null;
+            boolean appendMode=false,errorAppendMode=false;
+
+            for(int i=0;i<parts.length;i++){
+                if(parts[i].equals(">")||parts[i].equals("1>")){
+                    outputFile=parts[i+1];
+                    parts=Arrays.copyOfRange(parts,0,i);
+                    break;
+                }
+                else if(parts[i].equals(">>")||parts[i].equals("1>>")){
+                    outputFile=parts[i+1];
+                    appendMode=true;
+                    parts=Arrays.copyOfRange(parts,0,i);
+                    break;
+                }
+                else if(parts[i].equals("2>")){
+                    errorFile=parts[i+1];
+                    parts=Arrays.copyOfRange(parts,0,i);
+                    break;
+                }
+                else if(parts[i].equals("2>>")){
+                    errorFile=parts[i+1];
+                    errorAppendMode=true;
+                    parts=Arrays.copyOfRange(parts,0,i);
+                    break;
+                }
+            }
+
             if(parts[0].equals("exit")) break;
 
             else if(parts[0].equals("jobs")){
@@ -103,7 +129,19 @@ public class Main{
             }
 
             else if(parts[0].equals("echo")){
-                System.out.print(runBuiltin(parts,currentDirectory));
+                String output=runBuiltin(parts,currentDirectory);
+
+                if(outputFile!=null){
+                    if(appendMode){
+                        Files.writeString(Path.of(outputFile),output,StandardOpenOption.CREATE,StandardOpenOption.APPEND);
+                    }
+                    else Files.writeString(Path.of(outputFile),output);
+                }
+                else System.out.print(output);
+
+                if(errorFile!=null){
+                    Files.writeString(Path.of(errorFile),"",StandardOpenOption.CREATE);
+                }
             }
 
             else if(parts[0].equals("type")){
@@ -124,6 +162,20 @@ public class Main{
                     ProcessBuilder pb=new ProcessBuilder(parts);
                     pb.directory(new File(currentDirectory));
 
+                    if(outputFile!=null){
+                        if(appendMode){
+                            pb.redirectOutput(ProcessBuilder.Redirect.appendTo(new File(outputFile)));
+                        }
+                        else pb.redirectOutput(new File(outputFile));
+                    }
+
+                    if(errorFile!=null){
+                        if(errorAppendMode){
+                            pb.redirectError(ProcessBuilder.Redirect.appendTo(new File(errorFile)));
+                        }
+                        else pb.redirectError(new File(errorFile));
+                    }
+
                     if(background) pb.inheritIO();
 
                     Process process=pb.start();
@@ -134,7 +186,12 @@ public class Main{
                         jobs.add(new Job(jobNumber,process,originalCommand));
                     }
                     else{
-                        process.getInputStream().transferTo(System.out);
+                        if(outputFile==null){
+                            process.getInputStream().transferTo(System.out);
+                        }
+                        if(errorFile==null){
+                            process.getErrorStream().transferTo(System.out);
+                        }
                         process.waitFor();
                     }
                 }
@@ -143,12 +200,7 @@ public class Main{
     }
 
     public static boolean isBuiltin(String s){
-        return s.equals("echo")||
-        s.equals("type")||
-        s.equals("pwd")||
-        s.equals("jobs")||
-        s.equals("cd")||
-        s.equals("exit");
+        return s.equals("echo")||s.equals("type")||s.equals("pwd")||s.equals("jobs")||s.equals("cd")||s.equals("exit");
     }
 
     public static String runBuiltin(String[] parts,String currentDirectory){
@@ -176,9 +228,7 @@ public class Main{
 
             String result=findExecutable(command,folders);
 
-            if(result.equals("")){
-                return command+": not found\n";
-            }
+            if(result.equals("")) return command+": not found\n";
 
             return command+" is "+result+"\n";
         }
@@ -206,8 +256,8 @@ public class Main{
 
         for(int i=0;i<jobs.size();i++){
             Job job=jobs.get(i);
-
             char marker=' ';
+
             if(i==jobs.size()-1) marker='+';
             else if(i==jobs.size()-2) marker='-';
 
