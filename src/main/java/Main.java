@@ -47,33 +47,59 @@ public class Main{
 
                 commands.add(current.toArray(new String[0]));
 
-                String input="";
+                boolean containsBuiltin=false;
 
-                for(int i=0;i<commands.size();i++){
-                    String[] cmd=commands.get(i);
-
+                for(String[] cmd:commands){
                     if(isBuiltin(cmd[0])){
-                        input=runBuiltin(cmd,currentDirectory);
-                    }
-                    else{
-                        ProcessBuilder pb=new ProcessBuilder(cmd);
-                        pb.directory(new File(currentDirectory));
-
-                        Process p=pb.start();
-
-                        if(input.length()>0){
-                            p.getOutputStream().write(input.getBytes());
-                        }
-
-                        p.getOutputStream().close();
-
-                        input=new String(p.getInputStream().readAllBytes());
-
-                        p.waitFor();
+                        containsBuiltin=true;
                     }
                 }
 
-                System.out.print(input);
+                if(!containsBuiltin){
+                    ArrayList<ProcessBuilder> builders=new ArrayList<>();
+
+                    for(String[] cmd:commands){
+                        ProcessBuilder pb=new ProcessBuilder(cmd);
+                        pb.directory(new File(currentDirectory));
+                        builders.add(pb);
+                    }
+
+                    List<Process> processes=ProcessBuilder.startPipeline(builders);
+
+                    Process last=processes.get(processes.size()-1);
+
+                    last.getInputStream().transferTo(System.out);
+                    last.getErrorStream().transferTo(System.out);
+
+                    for(Process p:processes){
+                        p.waitFor();
+                    }
+                }
+                else{
+                    String input="";
+
+                    for(String[] cmd:commands){
+                        if(isBuiltin(cmd[0])){
+                            input=runBuiltin(cmd,currentDirectory);
+                        }
+                        else{
+                            ProcessBuilder pb=new ProcessBuilder(cmd);
+                            pb.directory(new File(currentDirectory));
+
+                            Process p=pb.start();
+
+                            p.getOutputStream().write(input.getBytes());
+                            p.getOutputStream().close();
+
+                            input=new String(p.getInputStream().readAllBytes());
+
+                            p.waitFor();
+                        }
+                    }
+
+                    System.out.print(input);
+                }
+
                 continue;
             }
 
@@ -227,7 +253,12 @@ public class Main{
     }
 
     public static boolean isBuiltin(String s){
-        return s.equals("echo")||s.equals("type")||s.equals("pwd")||s.equals("jobs")||s.equals("cd")||s.equals("exit");
+        return s.equals("echo")||
+        s.equals("type")||
+        s.equals("pwd")||
+        s.equals("jobs")||
+        s.equals("cd")||
+        s.equals("exit");
     }
 
     public static String runBuiltin(String[] parts,String currentDirectory){
