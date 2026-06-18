@@ -29,6 +29,8 @@ public class Main{
             String originalCommand=s;
             String[] parts=parseInput(s);
 
+            if(parts.length==0) continue;
+
             boolean background=false;
             if(parts[parts.length-1].equals("&")){
                 background=true;
@@ -91,9 +93,7 @@ public class Main{
                         Files.writeString(Path.of(errorFile),"",
                         StandardOpenOption.CREATE,StandardOpenOption.APPEND);
                     }
-                    else{
-                        Files.writeString(Path.of(errorFile),"");
-                    }
+                    else Files.writeString(Path.of(errorFile),"");
                 }
             }
 
@@ -122,15 +122,9 @@ public class Main{
             else if(parts[0].equals("cd")){
                 File dir;
 
-                if(parts[1].equals("~")){
-                    dir=new File(System.getenv("HOME"));
-                }
-                else if(parts[1].startsWith("/")){
-                    dir=new File(parts[1]);
-                }
-                else{
-                    dir=new File(currentDirectory,parts[1]);
-                }
+                if(parts[1].equals("~")) dir=new File(System.getenv("HOME"));
+                else if(parts[1].startsWith("/")) dir=new File(parts[1]);
+                else dir=new File(currentDirectory,parts[1]);
 
                 if(dir.exists()&&dir.isDirectory()){
                     currentDirectory=dir.getCanonicalPath();
@@ -151,16 +145,12 @@ public class Main{
                     pb.directory(new File(currentDirectory));
 
                     if(outputFile!=null){
-                        if(appendMode){
-                            pb.redirectOutput(ProcessBuilder.Redirect.appendTo(new File(outputFile)));
-                        }
+                        if(appendMode) pb.redirectOutput(ProcessBuilder.Redirect.appendTo(new File(outputFile)));
                         else pb.redirectOutput(new File(outputFile));
                     }
 
                     if(errorFile!=null){
-                        if(errorAppendMode){
-                            pb.redirectError(ProcessBuilder.Redirect.appendTo(new File(errorFile)));
-                        }
+                        if(errorAppendMode) pb.redirectError(ProcessBuilder.Redirect.appendTo(new File(errorFile)));
                         else pb.redirectError(new File(errorFile));
                     }
 
@@ -174,12 +164,8 @@ public class Main{
                         jobCounter++;
                     }
                     else{
-                        if(outputFile==null){
-                            process.getInputStream().transferTo(System.out);
-                        }
-                        if(errorFile==null){
-                            process.getErrorStream().transferTo(System.out);
-                        }
+                        if(outputFile==null) process.getInputStream().transferTo(System.out);
+                        if(errorFile==null) process.getErrorStream().transferTo(System.out);
                         process.waitFor();
                     }
                 }
@@ -198,12 +184,10 @@ public class Main{
             else if(i==jobs.size()-2) marker='-';
 
             if(job.process.isAlive()){
-                System.out.printf("[%d]%c  %-24s%s\n",
-                job.number,marker,"Running",job.command);
+                System.out.printf("[%d]%c  %-24s%s\n",job.number,marker,"Running",job.command);
             }
             else{
-                System.out.printf("[%d]%c  %-24s%s\n",
-                job.number,marker,"Done",job.command.replace(" &",""));
+                System.out.printf("[%d]%c  %-24s%s\n",job.number,marker,"Done",job.command.replace(" &",""));
                 remove.add(job);
             }
         }
@@ -222,9 +206,7 @@ public class Main{
                 if(i==jobs.size()-1) marker='+';
                 else if(i==jobs.size()-2) marker='-';
 
-                System.out.printf("[%d]%c  %-24s%s\n",
-                job.number,marker,"Done",job.command.replace(" &",""));
-
+                System.out.printf("[%d]%c  %-24s%s\n",job.number,marker,"Done",job.command.replace(" &",""));
                 remove.add(job);
             }
         }
@@ -235,9 +217,7 @@ public class Main{
     public static String findExecutable(String command,String[] folders){
         for(String folder:folders){
             File file=new File(folder+"/"+command);
-            if(file.exists()&&file.canExecute()){
-                return folder+"/"+command;
-            }
+            if(file.exists()&&file.canExecute()) return folder+"/"+command;
         }
         return "";
     }
@@ -250,14 +230,31 @@ public class Main{
         for(int i=0;i<input.length();i++){
             char ch=input.charAt(i);
 
-            if(ch==' '&&!sq&&!dq){
+            if(ch=='\\'){
+                if(i+1<input.length()){
+                    char next=input.charAt(i+1);
+
+                    if(!sq){
+                        current.append(next);
+                        i++;
+                    }
+                    else{
+                        current.append(ch);
+                    }
+                }
+            }
+            else if(ch=='\''&&!dq){
+                sq=!sq;
+            }
+            else if(ch=='"'&&!sq){
+                dq=!dq;
+            }
+            else if(ch==' '&&!sq&&!dq){
                 if(current.length()>0){
                     result.add(current.toString());
                     current.setLength(0);
                 }
             }
-            else if(ch=='\''&&!dq) sq=!sq;
-            else if(ch=='"'&&!sq) dq=!dq;
             else current.append(ch);
         }
 
