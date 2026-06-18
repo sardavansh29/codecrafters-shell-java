@@ -66,6 +66,7 @@ public class Main{
 
             else if(parts[0].equals("echo")){
                 StringBuilder output=new StringBuilder();
+
                 for(int i=1;i<parts.length;i++){
                     if(i>1) output.append(" ");
                     output.append(parts[i]);
@@ -91,12 +92,13 @@ public class Main{
 
             else if(parts[0].equals("type")){
                 String command=parts[1];
+
                 if(command.equals("echo")||
-                   command.equals("exit")||
-                   command.equals("type")||
-                   command.equals("pwd")||
-                   command.equals("cd")||
-                   command.equals("jobs")){
+                command.equals("exit")||
+                command.equals("type")||
+                command.equals("pwd")||
+                command.equals("cd")||
+                command.equals("jobs")){
                     System.out.println(command+" is a shell builtin");
                 }
                 else{
@@ -107,24 +109,27 @@ public class Main{
             }
 
             else if(parts[0].equals("jobs")){
-                ArrayList<Job> running=new ArrayList<>();
+                ArrayList<Job> remove=new ArrayList<>();
 
-                for(Job job:jobs){
+                for(int i=0;i<jobs.size();i++){
+                    Job job=jobs.get(i);
+
+                    char marker=' ';
+                    if(i==jobs.size()-1) marker='+';
+                    else if(i==jobs.size()-2) marker='-';
+
                     if(job.process.isAlive()){
-                        running.add(job);
+                        System.out.printf("[%d]%c  %-24s%s\n",
+                        job.number,marker,"Running",job.command);
+                    }
+                    else{
+                        System.out.printf("[%d]%c  %-24s%s\n",
+                        job.number,marker,"Done",job.command.replace(" &",""));
+                        remove.add(job);
                     }
                 }
 
-                for(int i=0;i<running.size();i++){
-                    Job job=running.get(i);
-                    char marker=' ';
-
-                    if(i==running.size()-1) marker='+';
-                    else if(i==running.size()-2) marker='-';
-
-                    System.out.printf("[%d]%c  %-24s%s\n",
-                    job.number,marker,"Running",job.command);
-                }
+                jobs.removeAll(remove);
             }
 
             else if(parts[0].equals("pwd")){
@@ -166,16 +171,14 @@ public class Main{
 
                     if(outputFile!=null){
                         if(appendMode){
-                            pb.redirectOutput(
-                            ProcessBuilder.Redirect.appendTo(new File(outputFile)));
+                            pb.redirectOutput(ProcessBuilder.Redirect.appendTo(new File(outputFile)));
                         }
                         else pb.redirectOutput(new File(outputFile));
                     }
 
                     if(errorFile!=null){
                         if(errorAppendMode){
-                            pb.redirectError(
-                            ProcessBuilder.Redirect.appendTo(new File(errorFile)));
+                            pb.redirectError(ProcessBuilder.Redirect.appendTo(new File(errorFile)));
                         }
                         else pb.redirectError(new File(errorFile));
                     }
@@ -227,6 +230,7 @@ public class Main{
             if(ch=='\\'&&insideDoubleQuotes){
                 if(i+1<input.length()){
                     char next=input.charAt(i+1);
+
                     if(next=='"'||next=='\\'){
                         current.append(next);
                         i++;
