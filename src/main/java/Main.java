@@ -152,6 +152,27 @@ public class Main{
                 System.out.println(currentDirectory);
             }
 
+            else if(parts[0].equals("cd")){
+                File dir;
+
+                if(parts.length<2||parts[1].equals("~")){
+                    dir=new File(System.getenv("HOME"));
+                }
+                else if(parts[1].startsWith("/")){
+                    dir=new File(parts[1]);
+                }
+                else{
+                    dir=new File(currentDirectory,parts[1]);
+                }
+
+                if(dir.exists()&&dir.isDirectory()){
+                    currentDirectory=dir.getCanonicalPath();
+                }
+                else{
+                    System.out.println("cd: "+parts[1]+": No such file or directory");
+                }
+            }
+
             else{
                 String result=findExecutable(parts[0],folders);
 
@@ -163,16 +184,12 @@ public class Main{
                     pb.directory(new File(currentDirectory));
 
                     if(outputFile!=null){
-                        if(appendMode){
-                            pb.redirectOutput(ProcessBuilder.Redirect.appendTo(new File(outputFile)));
-                        }
+                        if(appendMode) pb.redirectOutput(ProcessBuilder.Redirect.appendTo(new File(outputFile)));
                         else pb.redirectOutput(new File(outputFile));
                     }
 
                     if(errorFile!=null){
-                        if(errorAppendMode){
-                            pb.redirectError(ProcessBuilder.Redirect.appendTo(new File(errorFile)));
-                        }
+                        if(errorAppendMode) pb.redirectError(ProcessBuilder.Redirect.appendTo(new File(errorFile)));
                         else pb.redirectError(new File(errorFile));
                     }
 
