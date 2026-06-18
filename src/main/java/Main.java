@@ -18,7 +18,6 @@ public class Main{
         Scanner sc=new Scanner(System.in);
         String[] folders=System.getenv("PATH").split(":");
         String currentDirectory=System.getProperty("user.dir");
-        int jobCounter=1;
         ArrayList<Job> jobs=new ArrayList<>();
 
         while(true){
@@ -159,9 +158,9 @@ public class Main{
                     Process process=pb.start();
 
                     if(background){
-                        System.out.println("["+jobCounter+"] "+process.pid());
-                        jobs.add(new Job(jobCounter,process,originalCommand));
-                        jobCounter++;
+                        int jobNumber=getNextJobNumber(jobs);
+                        System.out.println("["+jobNumber+"] "+process.pid());
+                        jobs.add(new Job(jobNumber,process,originalCommand));
                     }
                     else{
                         if(outputFile==null) process.getInputStream().transferTo(System.out);
@@ -170,6 +169,21 @@ public class Main{
                     }
                 }
             }
+        }
+    }
+
+    public static int getNextJobNumber(ArrayList<Job> jobs){
+        int num=1;
+        while(true){
+            boolean found=false;
+            for(Job job:jobs){
+                if(job.number==num){
+                    found=true;
+                    break;
+                }
+            }
+            if(!found) return num;
+            num++;
         }
     }
 
@@ -238,17 +252,11 @@ public class Main{
                         current.append(next);
                         i++;
                     }
-                    else{
-                        current.append(ch);
-                    }
+                    else current.append(ch);
                 }
             }
-            else if(ch=='\''&&!dq){
-                sq=!sq;
-            }
-            else if(ch=='"'&&!sq){
-                dq=!dq;
-            }
+            else if(ch=='\''&&!dq) sq=!sq;
+            else if(ch=='"'&&!sq) dq=!dq;
             else if(ch==' '&&!sq&&!dq){
                 if(current.length()>0){
                     result.add(current.toString());
